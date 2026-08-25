@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GamingGuide — Gaming Guides & Site Support</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root{
+--bg:#10141B;
+--surface:#1B2330;
+--surface-hi:#232C3B;
+--border:#2A3241;
+--text:#ECE8E0;
+--text-muted:#8B94A6;
+--amber:#E8A33D;
+--amber-dim:#4A3A20;
+--teal:#4FB6AC;
+--teal-dim:#1E3A37;
+--violet:#9089CF;
+--violet-dim:#2E2B47;
+--danger:#D9694F;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+background:var(--bg);
+color:var(--text);
+font-family:'Inter',sans-serif;
+min-height:100vh;
+-webkit-font-smoothing:antialiased;
+}
+#app{min-height:100vh;display:flex;flex-direction:column;}
+
+::selection{background:var(--amber);color:#10141B;}
+
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input,textarea{font-family:inherit;background:var(--surface-hi);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:10px 12px;font-size:14px;width:100%;}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+textarea{resize:vertical;min-height:90px;}
+
+a{color:inherit;}
+
+/* ---------- HEADER ---------- */
+header{
+border-bottom:1px solid var(--border);
+padding:18px 28px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:16px;
+flex-wrap:wrap;
+background:linear-gradient(180deg,#131822,#10141B);
+}
+.brand{display:flex;align-items:baseline;gap:10px;}
+.brand-mark{
+font-family:'Teko',sans-serif;
+font-weight:700;
+font-size:34px;
+letter-spacing:0.5px;
+color:var(--amber);
+line-height:1;
+}
+.brand-tag{
+font-family:'JetBrains Mono',monospace;
+font-size:11px;
+color:var(--text-muted);
+letter-spacing:0.5px;
+text-transform:uppercase;
+}
+.auth-area{display:flex;align-items:center;gap:10px;}
+.btn{
+padding:9px 16px;
+border-radius:6px;
+font-size:13px;
+font-weight:600;
+transition:filter .15s ease, transform .1s ease;
+}
+.btn:active{transform:translateY(1px);}
+.btn-amber{background:var(--amber);color:#1A1204;}
+.btn-amber:hover{filter:brightness(1.08);}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text);}
+.btn-ghost:hover{border-color:var(--amber);color:var(--amber);}
+.user-chip{
+font-family:'JetBrains Mono',monospace;
+font-size:12px;
+color:var(--text-muted);
+display:flex;align-items:center;gap:8px;
+background:var(--surface);
+border:1px solid var(--border);
+padding:7px 12px;
+border-radius:20px;
+}
+.user-chip strong{color:var(--amber);font-weight:500;}
+
+/* ---------- LAYOUT ---------- */
+.layout{
+flex:1;
+display:flex;
+max-width:1180px;
+margin:0 auto;
+width:100%;
+gap:28px;
+padding:28px;
+}
+.sidebar{
+width:220px;
+flex-shrink:0;
+}
+.sidebar-title{
+font-family:'JetBrains Mono',monospace;
+font-size:11px;
+color:var(--text-muted);
+text-transform:uppercase;
+letter-spacing:1px;
+margin-bottom:12px;
+}
+.cat-item{
+display:flex;
+align-items:center;
+justify-content:space-between;
+width:100%;
+text-align:left;
+padding:10px 12px;
+border-radius:6px;
+font-size:14px;
+color:var(--text-muted);
+margin-bottom:4px;
+border-left:3px solid transparent;
+}
+.cat-item:hover{background:var(--surface);color:var(--text);}
+.cat-item.active{background:var(--surface);color:var(--text);border-left-color:var(--amber);}
+.cat-count{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-muted);}
+
+main{flex:1;min-width:0;}
+
+.toolbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:20px;
+gap:12px;
+flex-wrap:wrap;
+}
+.section-heading{
+font-family:'Teko',sans-serif;
+font-size:28px;
+font-weight:600;
+letter-spacing:0.3px;
+}
+.section-sub{font-size:13px;color:var(--text-muted);margin-top:2px;}
+
+/* ---------- THREAD CARD (signature element) ---------- */
+.thread-card{
+position:relative;
+background:var(--surface);
+border:1px solid var(--border);
+border-radius:8px;
+padding:16px 18px 16px 20px;
+margin-bottom:12px;
+display:flex;
+gap:14px;
+align-items:flex-start;
+overflow:hidden;
+transition:border-color .15s ease, transform .1s ease;
+}
+.thread-card:hover{border-color:#3A4457;}
+.thread-card::before{
+content:'';
+position:absolute;
+left:0;top:0;bottom:0;
+width:4px;
+}
+.thread-card.cat-guide::before{background:var(--amber);}
+.thread-card.cat-issue::before{background:var(--teal);}
+.thread-card.cat-general::before{background:var(--violet);}
+
+.stamp{
+position:absolute;
+top:10px;right:-6px;
+font-family:'JetBrains Mono',monospace;
+font-size:10px;
+font-weight:500;
+letter-spacing:1.5px;
+padding:3px 14px;
+border:1.5px solid var(--teal);
+color:var(--teal);
+transform:rotate(10deg);
+border-radius:3px;
+opacity:0.85;
+text-transform:uppercase;
+background:rgba(79,182,172,0.06);
+}
+
+.thread-main{flex:1;min-width:0;}
+.thread-tags{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap;}
+.tag{
+font-family:'JetBrains Mono',monospace;
+font-size:10px;
+letter-spacing:0.8px;
+text-transform:uppercase;
+padding:3px 8px;
+border-radius:4px;
+font-weight:500;
+}
+.tag-guide{background:var(--amber-dim);color:var(--amber);}
+.tag-issue{background:var(--teal-dim);color:var(--teal);}
+.tag-general{background:var(--violet-dim);color:var(--violet);}
+.tag-open{border:1px solid var(--text-muted);color:var(--text-muted);background:transparent;}
+
+.thread-title{font-size:16px;font-weight:600;margin-bottom:4px;line-height:1.35;}
+.thread-meta{
+font-family:'JetBrains Mono',monospace;
+font-size:11.5px;
+color:var(--text-muted);
+display:flex;gap:14px;flex-wrap:wrap;
+}
+.thread-meta strong{color:var(--text);font-weight:500;}
+
+.empty-state{
+text-align:center;
+padding:60px 20px;
+color:var(--text-muted);
+border:1px dashed var(--border);
+border-radius:10px;
+}
+.empty-state .big{font-family:'Teko',sans-serif;font-size:26px;color:var(--text);margin-bottom:6px;}
+
+/* ---------- DETAIL VIEW ---------- */
+.back-btn{
+display:inline-flex;align-items:center;gap:6px;
+color:var(--text-muted);font-size:13px;margin-bottom:16px;
+}
+.back-btn:hover{color:var(--amber);}
+
+.detail-header{
+background:var(--surface);
+border:1px solid var(--border);
+border-radius:8px;
+padding:22px;
+margin-bottom:18px;
+position:relative;
+}
+.detail-title{font-family:'Teko',sans-serif;font-size:30px;font-weight:600;margin:8px 0 10px 0;line-height:1.15;}
+.detail-body{font-size:14.5px;line-height:1.7;color:#D8D4CC;white-space:pre-wrap;word-wrap:break-word;}
+.detail-footer{margin-top:16px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+
+.reply-item{
+background:var(--surface);
+border:1px solid var(--border);
+border-radius:8px;
+padding:16px 18px;
+margin-bottom:10px;
+}
+.reply-meta{
+font-family:'JetBrains Mono',monospace;
+font-size:11px;color:var(--text-muted);
+margin-bottom:8px;
+display:flex;gap:10px;align-items:center;
+}
+.reply-meta strong{color:var(--amber);font-weight:500;}
+.reply-body{font-size:14px;line-height:1.6;color:#D8D4CC;white-space:pre-wrap;word-wrap:break-word;}
+
+.replies-heading{
+font-family:'JetBrains Mono',monospace;
+font-size:12px;color:var(--text-muted);
+text-transform:uppercase;letter-spacing:1px;
+margin:24px 0 12px 0;
+}
+
+.reply-form{margin-top:18px;}
+.reply-form textarea{margin-bottom:10px;}
+
+/* ---------- MODAL / OVERLAY ---------- */
+.overlay{
+position:fixed;inset:0;
+background:rgba(8,10,14,0.72);
+display:flex;align-items:center;justify-content:center;
+z-index:50;
+padding:20px;
+}
+.modal{
+background:var(--surface);
+border:1px solid var(--border);
+border-radius:10px;
+padding:26px;
+width:100%;
+max-width:440px;
+max-height:90vh;
+overflow-y:auto;
+}
+.modal-wide{max-width:560px;}
+.modal-title{font-family:'Teko',sans-serif;font-size:26px;font-weight:600;margin-bottom:4px;}
+.modal-sub{font-size:12.5px;color:var(--text-muted);margin-bottom:18px;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12px;color:var(--text-muted);margin-bottom:6px;font-family:'JetBrains Mono',monospace;}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+.modal-close{position:absolute;}
+.modal-header-row{display:flex;justify-content:space-between;align-items:flex-start;}
+.icon-btn{color:var(--text-muted);font-size:20px;line-height:1;}
+.icon-btn:hover{color:var(--text);}
+.form-error{color:var(--danger);font-size:12.5px;margin-bottom:10px;}
+.auth-switch{font-size:12.5px;color:var(--text-muted);margin-top:14px;text-align:center;}
+.auth-switch button{color:var(--amber);font-weight:600;}
+.select-row{display:flex;gap:8px;flex-wrap:wrap;}
+.select-chip{
+padding:8px 14px;border-radius:6px;font-size:12.5px;
+border:1px solid var(--border);color:var(--text-muted);
+}
+.select-chip.active-guide{border-color:var(--amber);color:var(--amber);background:var(--amber-dim);}
+.select-chip.active-issue{border-color:var(--teal);color:var(--teal);background:var(--teal-dim);}
+.select-chip.active-general{border-color:var(--violet);color:var(--violet);background:var(--violet-dim);}
+
+.loading-msg{text-align:center;color:var(--text-muted);padding:40px;font-size:13px;font-family:'JetBrains Mono',monospace;}
+
+svg{display:block;}
+
+footer{
+text-align:center;
+padding:18px;
+font-size:11px;
+color:var(--text-muted);
+font-family:'JetBrains Mono',monospace;
+border-top:1px solid var(--border);
+line-height:1.9;
+}
+footer a:hover{text-decoration:underline;}
+
+@media (max-width:760px){
+.layout{flex-direction:column;padding:16px;gap:16px;}
+.sidebar{width:100%;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;}
+.sidebar-title{display:none;}
+.cat-item{flex-shrink:0;white-space:nowrap;border-left:none;border-bottom:2px solid transparent;}
+.cat-item.active{border-bottom-color:var(--amber);border-left-color:transparent;}
+header{padding:14px 16px;}
+}
+
+@media (prefers-reduced-motion: reduce){
+*{transition:none !important;animation:none !important;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<div class="brand">
+<span class="brand-mark">GamingGuide</span>
+<span class="brand-tag">gaming guides · site support forum</span>
+</div>
+<div class="auth-area" id="authArea"></div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+<div class="sidebar-title">Categories</div>
+<div id="categoryNav"></div>
+</aside>
+<main>
+<div id="mainContent">
+<div class="loading-msg">Loading forum…</div>
+</div>
+</main>
+</div>
+
+<footer>GamingGuide — community board. Posts &amp; accounts here are visible to everyone using this forum.<br>Visit our main site: <a href="https://playwithyuzu.com" target="_blank" rel="noopener noreferrer" style="color:var(--amber);text-decoration:none;">playwithyuzu.com</a></footer>
+</div>
+
+<div id="modalRoot"></div>
+
+<script>
+(function(){
+"use strict";
+
+const CATEGORIES = {
+guide: { label: "Gaming Guides", tagClass: "tag-guide", cardClass: "cat-guide" },
+issue: { label: "Site Support", tagClass: "tag-issue", cardClass: "cat-issue" },
+general: { label: "General Discussion", tagClass: "tag-general", cardClass: "cat-general" }
+};
+
+let currentUser = null; // { username }
+let activeCategory = "all";
+let view = "list"; // list | detail
+let activeThreadId = null;
+let threadsIndex = []; // array of thread summaries
+let modalState = null; // 'login' | 'signup' | 'newThread' | null
+
+function escapeHtml(str){
+return String(str)
+.replace(/&/g,"&amp;")
+.replace(/</g,"&lt;")
+.replace(/>/g,"&gt;")
+.replace(/"/g,"&quot;")
+.replace(/'/g,"&#39;");
+}
+
+function timeAgo(ts){
+const diff = Date.now() - ts;
+const m = Math.floor(diff/60000);
+if(m < 1) return "just now";
+if(m < 60) return m + "m ago";
+const h = Math.floor(m/60);
+if(h < 24) return h + "h ago";
+const d = Math.floor(h/24);
+if(d < 30) return d + "d ago";
+return new Date(ts).toLocaleDateString();
+}
+
+function genId(prefix){
+return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,8);
+}
+
+// ---------- STORAGE HELPERS ----------
+async function getUsers(){
+try{
+const r = await window.storage.get('forum-users', true);
+return r ? JSON.parse(r.value) : {};
+}catch(e){ return {}; }
+}
+async function saveUsers(users){
+try{ await window.storage.set('forum-users', JSON.stringify(users), true); }
+catch(e){ console.error('saveUsers failed', e); }
+}
+async function getThreadsIndex(){
+try{
+const r = await window.storage.get('threads-index', true);
+return r ? JSON.parse(r.value) : [];
+}catch(e){ return []; }
+}
+async function saveThreadsIndex(idx){
+try{ await window.storage.set('threads-index', JSON.stringify(idx), true); }
+catch(e){ console.error('saveThreadsIndex failed', e); }
+}
+async function getThread(id){
+try{
+const r = await window.storage.get('thread:'+id, true);
+return r ? JSON.parse(r.value) : null;
+}catch(e){ return null; }
+}
+async function saveThread(t){
+try{ await window.storage.set('thread:'+t.id, JSON.stringify(t), true); }
+catch(e){ console.error('saveThread failed', e); }
+}
+
+// ---------- AUTH ----------
+async function handleSignup(username, password){
+username = username.trim();
+if(!username || !password) return "Please enter both a username and password.";
+if(username.length < 3) return "Username must be at least 3 characters.";
+if(password.length < 4) return "Password must be at least 4 characters.";
+const users = await getUsers();
+if(users[username]) return "This username is already taken.";
+users[username] = { password, joinedAt: Date.now() };
+await saveUsers(users);
+currentUser = { username };
+closeModal();
+renderAuthArea();
+return null;
+}
+
+async function handleLogin(username, password){
+username = username.trim();
+const users = await getUsers();
+const u = users[username];
+if(!u || u.password !== password) return "Incorrect username or password.";
+currentUser = { username };
+closeModal();
+renderAuthArea();
+return null;
+}
+
+function handleLogout(){
+currentUser = null;
+if(view === "detail" && !currentUser){ /* stay, just re-render controls */ }
+renderAuthArea();
+renderMain();
+}
+
+// ---------- RENDER: AUTH AREA ----------
+function renderAuthArea(){
+const el = document.getElementById('authArea');
+if(currentUser){
+el.innerHTML = `
+<span class="user-chip">👤 <strong>${escapeHtml(currentUser.username)}</strong></span>
+<button class="btn btn-ghost" id="logoutBtn">Log out</button>
+`;
+document.getElementById('logoutBtn').onclick = handleLogout;
+} else {
+el.innerHTML = `
+<button class="btn btn-ghost" id="loginBtn">Log in</button>
+<button class="btn btn-amber" id="signupBtn">Sign up</button>
+`;
+document.getElementById('loginBtn').onclick = () => openModal('login');
+document.getElementById('signupBtn').onclick = () => openModal('signup');
+}
+}
+
+// ---------- RENDER: CATEGORY NAV ----------
+function renderCategoryNav(){
+const el = document.getElementById('categoryNav');
+const counts = { all: threadsIndex.length, guide: 0, issue: 0, general: 0 };
+threadsIndex.forEach(t => { if(counts[t.category] !== undefined) counts[t.category]++; });
+
+let html = catItemHtml("all", "All Threads", counts.all);
+Object.keys(CATEGORIES).forEach(key => {
+html += catItemHtml(key, CATEGORIES[key].label, counts[key]);
+});
+el.innerHTML = html;
+
+el.querySelectorAll('.cat-item').forEach(btn => {
+btn.onclick = () => {
+activeCategory = btn.dataset.cat;
+view = "list";
+renderMain();
+};
+});
+}
+function catItemHtml(key, label, count){
+const active = (activeCategory === key) ? "active" : "";
+return `<button class="cat-item ${active}" data-cat="${key}">
+<span>${escapeHtml(label)}</span>
+<span class="cat-count">${count}</span>
+</button>`;
+}
+
+// ---------- RENDER: MAIN ----------
+function renderMain(){
+renderCategoryNav();
+if(view === "detail" && activeThreadId){
+renderDetail(activeThreadId);
+} else {
+renderList();
+}
+}
+
+function renderList(){
+const el = document.getElementById('mainContent');
+const filtered = activeCategory === "all"
+? threadsIndex.slice()
+: threadsIndex.filter(t => t.category === activeCategory);
+filtered.sort((a,b) => b.lastActivity - a.lastActivity);
+
+const heading = activeCategory === "all" ? "All Threads" : CATEGORIES[activeCategory].label;
+const sub = activeCategory === "issue"
+? "Report issues with your website here — mark them Solved once fixed."
+: activeCategory === "guide"
+? "Discuss gaming tips, walkthroughs, and strategies."
+: activeCategory === "general"
+? "General discussion happens here."
+: "Gaming guides and website support — all in one place.";
+
+let html = `
+<div class="toolbar">
+<div>
+<div class="section-heading">${escapeHtml(heading)}</div>
+<div class="section-sub">${escapeHtml(sub)}</div>
+</div>
+${currentUser ? `<button class="btn btn-amber" id="newThreadBtn">+ New Thread</button>` : `<button class="btn btn-ghost" id="promptLoginBtn">Log in to post</button>`}
+</div>
+<div id="threadListWrap"></div>
+`;
+el.innerHTML = html;
+
+const wrap = document.getElementById('threadListWrap');
+if(filtered.length === 0){
+wrap.innerHTML = `<div class="empty-state">
+<div class="big">Nothing here yet</div>
+<div>No threads yet. Be the first to start one!</div>
+</div>`;
+} else {
+wrap.innerHTML = filtered.map(threadCardHtml).join("");
+wrap.querySelectorAll('.thread-card').forEach(card => {
+card.onclick = () => { activeThreadId = card.dataset.id; view = "detail"; renderMain(); window.scrollTo(0,0); };
+});
+}
+
+const newBtn = document.getElementById('newThreadBtn');
+if(newBtn) newBtn.onclick = () => openModal('newThread');
+const promptBtn = document.getElementById('promptLoginBtn');
+if(promptBtn) promptBtn.onclick = () => openModal('login');
+}
+
+function threadCardHtml(t){
+const cat = CATEGORIES[t.category] || CATEGORIES.general;
+const solved = t.category === "issue" && t.status === "solved";
+const openTag = t.category === "issue" && t.status !== "solved" ? `<span class="tag tag-open">Open</span>` : "";
+return `
+<div class="thread-card ${cat.cardClass}" data-id="${t.id}">
+${solved ? `<div class="stamp">Cleared</div>` : ""}
+<div class="thread-main">
+<div class="thread-tags">
+<span class="tag ${cat.tagClass}">${escapeHtml(cat.label)}</span>
+${openTag}
+</div>
+<div class="thread-title">${escapeHtml(t.title)}</div>
+<div class="thread-meta">
+<span>by <strong>${escapeHtml(t.author)}</strong></span>
+<span>${t.replyCount} replies</span>
+<span>${timeAgo(t.lastActivity)}</span>
+</div>
+</div>
+</div>
+`;
+}
+
+async function renderDetail(id){
+const el = document.getElementById('mainContent');
+el.innerHTML = `<div class="loading-msg">Loading thread…</div>`;
+const t = await getThread(id);
+if(!t){
+el.innerHTML = `<div class="empty-state"><div class="big">Thread not found</div><div>It may have been deleted.</div></div>`;
+return;
+}
+const cat = CATEGORIES[t.category] || CATEGORIES.general;
+const solved = t.category === "issue" && t.status === "solved";
+const isAuthor = currentUser && currentUser.username === t.author;
+
+let html = `
+<button class="back-btn" id="backBtn">← Back to list</button>
+<div class="detail-header">
+${solved ? `<div class="stamp">Cleared</div>` : ""}
+<div class="thread-tags">
+<span class="tag ${cat.tagClass}">${escapeHtml(cat.label)}</span>
+${t.category === "issue" && !solved ? `<span class="tag tag-open">Open</span>` : ""}
+</div>
+<div class="detail-title">${escapeHtml(t.title)}</div>
+<div class="thread-meta">
+<span>by <strong>${escapeHtml(t.author)}</strong></span>
+<span>${timeAgo(t.createdAt)}</span>
+</div>
+<div class="detail-body">${escapeHtml(t.body)}</div>
+<div class="detail-footer">
+<span class="thread-meta">${t.replies.length} replies</span>
+${ (isAuthor && t.category === "issue") ? `<button class="btn ${solved ? 'btn-ghost' : 'btn-amber'}" id="solveBtn">${solved ? 'Reopen Issue' : 'Mark as Solved'}</button>` : "" }
+</div>
+</div>
+
+<div class="replies-heading">${t.replies.length} Replies</div>
+<div id="repliesWrap">
+${t.replies.map(r => `
+<div class="reply-item">
+<div class="reply-meta"><strong>${escapeHtml(r.author)}</strong><span>${timeAgo(r.createdAt)}</span></div>
+<div class="reply-body">${escapeHtml(r.body)}</div>
+</div>
+`).join("")}
+</div>
+
+${currentUser ? `
+<div class="reply-form">
+<div class="replies-heading">Write a reply</div>
+<textarea id="replyBox" placeholder="Type your reply..."></textarea>
+<div class="form-error" id="replyErr" style="display:none;"></div>
+<button class="btn btn-amber" id="submitReplyBtn">Post Reply</button>
+</div>
+` : `
+<div class="empty-state" style="margin-top:20px;">
+<div>Log in to <button class="btn btn-ghost" id="loginToReplyBtn" style="display:inline;padding:6px 10px;">join the discussion</button>.</div>
+</div>
+`}
+`;
+el.innerHTML = html;
+
+document.getElementById('backBtn').onclick = () => { view = "list"; renderMain(); };
+
+const solveBtn = document.getElementById('solveBtn');
+if(solveBtn) solveBtn.onclick = async () => {
+t.status = t.status === "solved" ? "open" : "solved";
+await saveThread(t);
+const idxItem = threadsIndex.find(x => x.id === t.id);
+if(idxItem){ idxItem.status = t.status; await saveThreadsIndex(threadsIndex); }
+renderDetail(id);
+};
+
+const submitReplyBtn = document.getElementById('submitReplyBtn');
+if(submitReplyBtn){
+submitReplyBtn.onclick = async () => {
+const box = document.getElementById('replyBox');
+const errEl = document.getElementById('replyErr');
+const body = box.value.trim();
+if(!body){ errEl.textContent = "Reply can't be empty."; errEl.style.display = "block"; return; }
+submitReplyBtn.disabled = true;
+const reply = { id: genId('r'), author: currentUser.username, body, createdAt: Date.now() };
+t.replies.push(reply);
+t.lastActivity = Date.now();
+await saveThread(t);
+const idxItem = threadsIndex.find(x => x.id === t.id);
+if(idxItem){ idxItem.replyCount = t.replies.length; idxItem.lastActivity = t.lastActivity; await saveThreadsIndex(threadsIndex); }
+renderDetail(id);
+};
+}
+const loginToReplyBtn = document.getElementById('loginToReplyBtn');
+if(loginToReplyBtn) loginToReplyBtn.onclick = () => openModal('login');
+}
+
+// ---------- MODALS ----------
+function openModal(kind){
+modalState = kind;
+renderModal();
+}
+function closeModal(){
+modalState = null;
+document.getElementById('modalRoot').innerHTML = "";
+}
+
+function renderModal(){
+const root = document.getElementById('modalRoot');
+if(!modalState){ root.innerHTML = ""; return; }
+
+if(modalState === "login" || modalState === "signup"){
+const isLogin = modalState === "login";
+root.innerHTML = `
+<div class="overlay" id="overlayEl">
+<div class="modal">
+<div class="modal-header-row">
+<div>
+<div class="modal-title">${isLogin ? "Log in" : "Sign up"}</div>
+<div class="modal-sub">${isLogin ? "Welcome back — log in to continue." : "Create an account — all data on GamingGuide is shared with the community."}</div>
+</div>
+<button class="icon-btn" id="closeModalBtn">✕</button>
+</div>
+<div class="form-error" id="authErr" style="display:none;"></div>
+<div class="field">
+<label>Username</label>
+<input type="text" id="authUsername" autocomplete="username">
+</div>
+<div class="field">
+<label>Password</label>
+<input type="password" id="authPassword" autocomplete="${isLogin ? 'current-password' : 'new-password'}">
+</div>
+<div class="modal-actions">
+<button class="btn btn-ghost" id="cancelAuthBtn">Cancel</button>
+<button class="btn btn-amber" id="submitAuthBtn">${isLogin ? "Log in" : "Sign up"}</button>
+</div>
+<div class="auth-switch">
+${isLogin ? "Don't have an account?" : "Already have an account?"}
+<button id="switchAuthBtn">${isLogin ? "Sign up" : "Log in"}</button>
+</div>
+</div>
+</div>
+`;
+document.getElementById('closeModalBtn').onclick = closeModal;
+document.getElementById('cancelAuthBtn').onclick = closeModal;
+document.getElementById('overlayEl').onclick = (e) => { if(e.target.id === 'overlayEl') closeModal(); };
+document.getElementById('switchAuthBtn').onclick = () => openModal(isLogin ? "signup" : "login");
+document.getElementById('submitAuthBtn').onclick = async () => {
+const u = document.getElementById('authUsername').value;
+const p = document.getElementById('authPassword').value;
+const errEl = document.getElementById('authErr');
+const err = isLogin ? await handleLogin(u,p) : await handleSignup(u,p);
+if(err){ errEl.textContent = err; errEl.style.display = "block"; }
+else { renderMain(); }
+};
+}
+
+if(modalState === "newThread"){
+let chosenCat = activeCategory !== "all" ? activeCategory : "guide";
+root.innerHTML = `
+<div class="overlay" id="overlayEl">
+<div class="modal modal-wide">
+<div class="modal-header-row">
+<div>
+<div class="modal-title">New Thread</div>
+<div class="modal-sub">Ask a question, share a guide, or report a website issue.</div>
+</div>
+<button class="icon-btn" id="closeModalBtn">✕</button>
+</div>
+<div class="form-error" id="threadErr" style="display:none;"></div>
+<div class="field">
+<label>Category</label>
+<div class="select-row" id="catSelectRow">
+${Object.keys(CATEGORIES).map(k => `<button class="select-chip" data-cat="${k}">${escapeHtml(CATEGORIES[k].label)}</button>`).join("")}
+</div>
+</div>
+<div class="field">
+<label>Title</label>
+<input type="text" id="threadTitle" placeholder="Enter a title for your thread">
+</div>
+<div class="field">
+<label>Details</label>
+<textarea id="threadBody" placeholder="Add details — the more context you give, the better help you'll get."></textarea>
+</div>
+<div class="modal-actions">
+<button class="btn btn-ghost" id="cancelThreadBtn">Cancel</button>
+<button class="btn btn-amber" id="submitThreadBtn">Post Thread</button>
+</div>
+</div>
+</div>
+`;
+function paintChips(){
+root.querySelectorAll('.select-chip').forEach(chip => {
+chip.className = "select-chip" + (chip.dataset.cat === chosenCat ? " active-" + chosenCat : "");
+});
+}
+paintChips();
+root.querySelectorAll('.select-chip').forEach(chip => {
+chip.onclick = () => { chosenCat = chip.dataset.cat; paintChips(); };
+});
+document.getElementById('closeModalBtn').onclick = closeModal;
+document.getElementById('cancelThreadBtn').onclick = closeModal;
+document.getElementById('overlayEl').onclick = (e) => { if(e.target.id === 'overlayEl') closeModal(); };
+document.getElementById('submitThreadBtn').onclick = async () => {
+const title = document.getElementById('threadTitle').value.trim();
+const body = document.getElementById('threadBody').value.trim();
+const errEl = document.getElementById('threadErr');
+if(!title || !body){ errEl.textContent = "Both title and details are required."; errEl.style.display = "block"; return; }
+const btn = document.getElementById('submitThreadBtn');
+btn.disabled = true;
+const now = Date.now();
+const thread = {
+id: genId('t'),
+title, body,
+category: chosenCat,
+author: currentUser.username,
+createdAt: now,
+lastActivity: now,
+status: chosenCat === "issue" ? "open" : null,
+replies: []
+};
+await saveThread(thread);
+threadsIndex.push({
+id: thread.id, title: thread.title, category: thread.category,
+author: thread.author, createdAt: now, lastActivity: now,
+replyCount: 0, status: thread.status
+});
+await saveThreadsIndex(threadsIndex);
+closeModal();
+activeThreadId = thread.id;
+view = "detail";
+activeCategory = "all";
+renderMain();
+};
+}
+}
+
+// ---------- INIT ----------
+async function init(){
+renderAuthArea();
+threadsIndex = await getThreadsIndex();
+renderMain();
+}
+
+init();
+})();
+</script>
+</body>
+</html>
